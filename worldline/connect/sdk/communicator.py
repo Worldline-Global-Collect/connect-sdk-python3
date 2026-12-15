@@ -295,7 +295,7 @@ class Communicator(LoggingCapable, ObfuscationCapable):
         """
         return self.__marshaller
 
-    def _to_absolute_uri(self, relative_path: str, request_parameters: List[RequestParam]) -> ParseResult:
+    def _to_absolute_uri(self, relative_path: str, request_parameters: Optional[List[RequestParam]]) -> ParseResult:
         if relative_path.startswith("/"):
             absolute_path = relative_path
         else:

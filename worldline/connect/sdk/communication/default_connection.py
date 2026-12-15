@@ -1,7 +1,8 @@
+import functools
 import math
 import uuid
 from datetime import datetime, timedelta
-from typing import Mapping, Optional, Sequence
+from typing import Mapping, Optional, Sequence, Union
 from urllib.parse import urlparse
 
 import requests
@@ -137,7 +138,7 @@ class DefaultConnection(PooledConnection):
             return _wrapper
 
     @_ToResult()
-    def _request(self, method: str, url: URI, headers: Sequence[RequestHeader], body: RequestBody = None) -> Response:
+    def _request(self, method: str, url: URI, headers: Sequence[RequestHeader], body: Union[str, MultipartEncoder, None] = None) -> Response:
         """
         Perform a request to the server given by url
 
@@ -145,26 +146,23 @@ class DefaultConnection(PooledConnection):
         :param headers: a sequence containing RequestHeader objects representing the request headers
         :param body: the request body
         """
-        headers = {} if not headers else headers
         if not isinstance(url, str):
             url = url.geturl()
 
         # convert the sequence of RequestParam objects to a dictionary of key:value pairs if necessary
-        if headers and not isinstance(headers, dict):
-            headers = {param.name: param.value for param in headers}
+        headers_dict = {header.name: header.value for header in headers} if headers else {}
+
+        request_id = str(uuid.uuid4())
+        start_time = datetime.now()
 
         # send request with all parameters not declared in session and with callback for logging response
         request = requests.Request(method, url,
-                                   headers=headers,
+                                   headers=headers_dict,
                                    data=body,
-                                   hooks={'response': self._cb_log_response})
+                                   hooks={'response': functools.partial(self._cb_log_response,
+                                                                        request_id=request_id, start_time=start_time)})
         prepped_request = self.__requests_session.prepare_request(request)
-        # add timestamp to request for later reference
-        prepped_request.timestamp = datetime.now()
-        _id = str(uuid.uuid4())
-        # store random id in request so it can be matched with its response in logging
-        prepped_request.id = _id
-        self._log_request(prepped_request)
+        self._log_request(prepped_request, request_id)
         try:
             timeout_ = (self.__connect_timeout, self.__socket_timeout)
             requests_response = self.__requests_session.send(prepped_request,
@@ -173,25 +171,23 @@ class DefaultConnection(PooledConnection):
             try:
                 iterable = requests_response.iter_content(chunk_size=1024)
                 yield requests_response.status_code, requests_response.headers
-                for chunk in iterable:
-                    yield chunk
+                yield from iterable
             finally:
                 requests_response.close()
 
         except Timeout as timeout:
-            self._log_error(prepped_request.id, timeout, prepped_request.timestamp)
+            self._log_error(request_id, timeout, start_time)
             raise CommunicationException(timeout)
         except RequestException as exception:
-            self._log_error(prepped_request.id, exception, prepped_request.timestamp)
+            self._log_error(request_id, exception, start_time)
             raise CommunicationException(exception)
         except Exception as exception:
-            self._log_error(prepped_request.id, exception, prepped_request.timestamp)
+            self._log_error(request_id, exception, start_time)
             raise
 
-    def _log_request(self, request: PreparedRequest) -> None:
+    def _log_request(self, request: PreparedRequest, request_id: str) -> None:
         """
         Log parameter request if logging is enabled at the moment of logging.
-        Also adds a timestamp to the request for response logging
         """
         logger = self.logger
         if logger is None:
@@ -203,13 +199,13 @@ class DefaultConnection(PooledConnection):
         else:
             local_path = url.path
         try:
-            message = RequestLogMessage(request_id=request.id,
+            message = RequestLogMessage(request_id=request_id,
                                         method=method,
                                         uri=local_path,
                                         body_obfuscator=self.__body_obfuscator,
                                         header_obfuscator=self.__header_obfuscator)
-            for name in request.headers:
-                message.add_header(name, request.headers[name])
+            for name, value in request.headers.items():
+                message.add_header(name, value)
             body = request.body
             if body:
                 content = request.headers['Content-Type']
@@ -221,23 +217,21 @@ class DefaultConnection(PooledConnection):
         except Exception as exception:
             logger.log("An error occurred trying to log request '{}'".format(request.id), exception)
 
-    def _cb_log_response(self, response: requests.models.Response, **kwargs) -> None:
+    def _cb_log_response(self, response: requests.models.Response, request_id: str, start_time: datetime, **kwargs) -> None:
         """Log parameter response if logging is enabled at the moment of logging"""
         logger = self.logger
         if logger is None:
             return
-        request = response.request
-        _id = request.id
-        duration = math.ceil((datetime.now() - request.timestamp).total_seconds() * 1000)
+        duration = math.ceil((datetime.now() - start_time).total_seconds() * 1000)
         status_code = response.status_code
         try:
-            message = ResponseLogMessage(request_id=_id,
+            message = ResponseLogMessage(request_id=request_id,
                                          status_code=status_code,
                                          duration=duration,
                                          body_obfuscator=self.__body_obfuscator,
                                          header_obfuscator=self.__header_obfuscator)
-            for name in response.headers:
-                message.add_header(name, response.headers[name])
+            for name, value in response.headers.items():
+                message.add_header(name, value)
             if self.__is_binary(response.headers):
                 body = "<binary content>"
             else:
@@ -250,7 +244,7 @@ class DefaultConnection(PooledConnection):
                 message.set_body(body, content)
             logger.log_response(message)
         except Exception as exception:
-            logger.log("An error occurred trying to log response '{}'".format(_id), exception)
+            logger.log("An error occurred trying to log response '{}'".format(request_id), exception)
 
     def _log_error(self, request_id: str, error: Exception, start_time: datetime) -> None:
         """Log communication errors when logging is enabled"""

@@ -395,7 +395,7 @@ class DefaultConnectionLoggerTest(unittest.TestCase):
         """
         request_resource = request_resource_prefix + "_request"
         regex = globals()[request_resource](request_message, self)
-        if type(regex) == type(""):
+        if regex is str:
             request_pattern = re.compile(regex, re.DOTALL)
             match = request_pattern.match(request_message.get_message())
             print(globals()[request_resource])
@@ -418,7 +418,7 @@ class DefaultConnectionLoggerTest(unittest.TestCase):
         response_resource = response_resource_prefix + "_response"
         # for each response call the corresponding asserting function
         regex = globals()[response_resource](response_message, self)
-        if type(regex) == type(""):
+        if regex is str:
             response_pattern = re.compile(regex, re.DOTALL)
             match = response_pattern.match(response_message.get_message())
             if match is None:

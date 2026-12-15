@@ -37,13 +37,13 @@ class V1HMACAuthenticator(Authenticator):
         self.__secret_api_key = secret_api_key
 
     def get_authorization(self, http_method: str, resource_uri: ParseResult,
-                          http_headers: Optional[Sequence[RequestHeader]]) -> str:
+                          request_headers: Optional[Sequence[RequestHeader]]) -> str:
         """Returns a v1HMAC authentication signature header"""
         if http_method is None or not http_method.strip():
             raise ValueError("http_method is required")
         if resource_uri is None:
             raise ValueError("resource_uri is required")
-        data_to_sign = self.to_data_to_sign(http_method, resource_uri, http_headers)
+        data_to_sign = self.to_data_to_sign(http_method, resource_uri, request_headers)
         return "GCS v1HMAC:" + self.__api_key_id + ":" + self.create_authentication_signature(data_to_sign)
 
     def to_data_to_sign(self, http_method: str, resource_uri: ParseResult, http_headers: Optional[Sequence[RequestHeader]]) -> str:
@@ -60,7 +60,7 @@ class V1HMACAuthenticator(Authenticator):
                     date = http_header.value
                 else:
                     name = self.__to_canonicalize_header_name(http_header.name)
-                    if name.startswith("x-gcs"):
+                    if name is not None and name.startswith("x-gcs"):
                         value = self.to_canonicalize_header_value(http_header.value)
                         xgcs_http_header = RequestHeader(name, value)
                         xgcs_http_headers.append(xgcs_http_header)

@@ -8,8 +8,8 @@ The Python SDK helps you to communicate with the `Worldline Connect <https://doc
 
 -  convenient Python library for the API calls and responses
 
-   -  marshalls Python request objects to HTTP requests
-   -  unmarshalls HTTP responses to Python response objects or Python exceptions
+   -  marshals Python request objects to HTTP requests
+   -  unmarshals HTTP responses to Python response objects or Python exceptions
 
 -  handling of all the details concerning authentication
 -  handling of required metadata
@@ -33,10 +33,10 @@ Note that the source code of the unit tests and integration tests and the exampl
 Requirements
 ------------
 
-Python 3.7 or higher is required. In addition, the following packages are required:
+Python 3.10 or higher is required. In addition, the following packages are required:
 
--  `requests <https://requests.readthedocs.io/>`__ 2.25.0 or higher
--  `requests-toolbelt <https://toolbelt.readthedocs.io/>`__ 0.8.0 or higher
+-  `requests <https://requests.readthedocs.io/>`__ 2.32.4 or higher
+-  `requests-toolbelt <https://toolbelt.readthedocs.io/>`__ 1.0.0 or higher
 
 These packages will be installed automatically if the SDK is installed manually or using pip following the below instructions.
 

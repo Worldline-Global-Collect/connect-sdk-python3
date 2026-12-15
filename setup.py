@@ -21,12 +21,12 @@ def test_collector():
 
 setup(
     name="connect-sdk-python3",
-    version="6.4.0",
+    version="7.0.0",
     author="Worldline Global Collect",
     author_email="github.connect@worldline.com",
     description="SDK to communicate with the Worldline Global Collect platform using the Worldline Connect Server API",
     license="MIT",
-    platforms="python 3.7",
+    platforms="python 3.10",
     keywords="Worldline Global Collect Connect SDK",
     url="https://github.com/Worldline-Global-Collect/connect-sdk-python3",
     packages=find_packages(
@@ -48,9 +48,6 @@ setup(
         "Operating System :: Microsoft :: Windows",
         "Intended Audience :: Developers",
         "Programming Language :: Python :: 3 :: Only",
-        "Programming Language :: Python :: 3.7",
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
@@ -61,10 +58,10 @@ setup(
         "License :: OSI Approved :: MIT License"
     ],
     scripts=[],  # executable python scripts, none since this is a library
-    python_requires=">= 3.7",
+    python_requires=">= 3.10",
     install_requires=[
-        "requests >= 2.25.0",
-        "requests-toolbelt >= 0.8.0"
+        "requests >= 2.32.4",
+        "requests-toolbelt >= 1.0.0"
     ],
     # test_suite="tests/run_unit_tests"   # enables command 'pip connect-sdk-python3 test', which runs unit tests)
 

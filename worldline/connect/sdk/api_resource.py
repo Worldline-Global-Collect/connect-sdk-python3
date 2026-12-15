@@ -27,7 +27,7 @@ class ApiResource(object):
         return self.__communicator
 
     @property
-    def _client_meta_info(self) -> str:
+    def _client_meta_info(self) -> Optional[str]:
         return self.__client_meta_info
 
     @property

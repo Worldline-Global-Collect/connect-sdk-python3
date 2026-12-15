@@ -34,7 +34,7 @@ class SignatureValidator(object):
         unencoded_result = hmac.new(secret_key.encode("utf-8"), body, hashlib.sha256).digest()
         expected_signature = b64encode(unencoded_result)
         is_valid = hmac.compare_digest(signature.encode("utf-8"), expected_signature)
-        if is_valid is False:
+        if not is_valid:
             raise SignatureValidationException("failed to validate signature: " + signature)
 
     @staticmethod

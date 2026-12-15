@@ -12,7 +12,7 @@ class BodyObfuscator(object):
     """
 
     __obfuscation_rules: Dict[str, ObfuscationRule]
-    __property_pattern: Pattern[AnyStr]
+    __property_pattern: Pattern[str]
 
     def __init__(self, additional_rules: Optional[Mapping[str, ObfuscationRule]] = None):
         """
@@ -68,11 +68,11 @@ class BodyObfuscator(object):
         :param body: The body to obfuscate, as string or bytes.
         :param charset: The charset to use to read the body bytes.
         """
+        if body is None:
+            return None
         if charset:
             body = codecs.decode(body, charset)
 
-        if body is None:
-            return None
         if not body:
             return ""
         index = 0

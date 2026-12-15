@@ -49,7 +49,7 @@ def create_server_listening(call_able):
     server = socketserver.TCPServer(('localhost', 0), create_handler(call_able), bind_and_activate=True)
     try:
         # frequent polling server for a faster server shutdown and faster tests
-        _thread.start_new(server.serve_forever, (0.1,))
+        _thread.start_new_thread(server.serve_forever, (0.1,))
         yield 'http://localhost:'+str(server.server_address[1])
     finally:
         server.shutdown()

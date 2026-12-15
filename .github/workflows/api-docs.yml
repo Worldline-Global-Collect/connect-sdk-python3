@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install Sphinx and dependencies
-        run: pip install sphinx requests==2.* requests-toolbelt==0.* appengine-python-standard
+        run: pip install sphinx requests==2.* requests-toolbelt==1.* appengine-python-standard
       - name: Build API docs
         run: sphinx-build . docs
         working-directory: code

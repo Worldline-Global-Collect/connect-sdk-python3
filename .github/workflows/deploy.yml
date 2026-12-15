@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install Twine and dependencies
-        run: pip install twine requests==2.* requests-toolbelt==0.* appengine-python-standard
+        run: pip install twine requests==2.* requests-toolbelt==1.* appengine-python-standard
       - name: Build
         run: python setup.py sdist --formats gztar --dist-dir .
       - name: Rename for PEP 625 compatibility
